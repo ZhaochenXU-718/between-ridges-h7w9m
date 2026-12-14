@@ -10,7 +10,7 @@ svg{display:block;width:100%}form{padding:26px 9% 14px}h1{font: bold 38px/1.4 "S
 const field=document.querySelector('input'),show=document.querySelector('#toggle'),notice=document.querySelector('p'),enter=document.querySelector('#unlock');
 show.onclick=()=>{field.type=field.type==='password'?'text':'password';show.textContent=field.type==='password'?'显示':'隐藏'};
 let cached;
-async function loadData(){const response=await fetch('./guide.bin');if(!response.ok)throw Error();return new Uint8Array(await response.arrayBuffer())}
+async function loadData(){const response=await fetch('./guide.bin?v=2');if(!response.ok)throw Error();return new Uint8Array(await response.arrayBuffer())}
 document.querySelector('form').onsubmit=async event=>{
 event.preventDefault();if(enter.disabled)return;
 if(!window.crypto?.subtle){notice.textContent='请用最新版 Safari 或 Chrome 打开链接';return}
