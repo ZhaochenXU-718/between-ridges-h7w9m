@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>山湖之间 · 私人旅行手册</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;color:#163b3a;background:#e6f0ed;font:16px/1.6 system-ui,sans-serif}
+main{width:min(88vw,430px);margin:35px 0;background:#fffdf7;box-shadow:0 15px 55px #0c434619;border-radius:15px;overflow:hidden}
+svg{display:block;width:100%}form{padding:26px 9% 14px}h1{font: bold 38px/1.4 "Songti SC","Noto Serif SC",serif;margin:5px 0}small{letter-spacing:.12em;color:#9a402a;font-weight:600}label{display:block;margin:12px 0 7px}input,button{font:inherit;min-height:48px;border-radius:7px}div{position:relative}input{width:100%;border:1px solid #9baea9;padding:8px 60px 8px 11px}button{cursor:pointer;color:white;background:#105852;border:none;width:100%;margin-top:16px;font-weight:600}div button{position:absolute;top:0;right:0;width:58px;background:none;color:#155b55;font-size:14px;margin:0}button:disabled{opacity:.6}p{font-size:14px;color:#516d69;margin:10px 0 0;text-align:center;min-height:24px}
+</style>
+<main><svg viewBox="0 0 480 180" aria-hidden="true"><rect width="480" height="180" fill="#c7ddd7"/><circle cx="342" cy="58" r="33" fill="#f9d4a0"/><path fill="#779e9a" d="M0 90L95 43 136 75 222 17 280 66 298 56 360 92 434 50 480 81V150H0Z"/><path fill="#fffcf5" d="M165 56L222 17 280 66 240 47 234 54 215 35 194 60 197 46Z"/><path fill="#417579" d="M0 60L90 95 140 86 217 133 343 106 480 66V155H0Z"/><path fill="#185456" d="M0 91L46 100 106 125 190 141H0M480 83L398 114 273 141H480Z"/><path fill="#8ab8b6" d="M0 139H480V180H0Z"/><path d="M266 145H405M300 151H380M270 159H356M312 169H367M0 146H120" stroke="#ffe5bc" stroke-width="2"/></svg>
+<form><small>私人旅行手册</small><h1>山湖之间</h1><label for="code">输入分享密码，查看行程</label><div><input id="code" type="password" required autocomplete="off" spellcheck="false" autocapitalize="off"><button type="button" id="toggle">显示</button></div><button id="unlock">打开手册</button><p role="status">刷新页面后需重新输入密码</p><noscript>请在支持 JavaScript 的浏览器打开。</noscript></form></main>
+<script>
+const field=document.querySelector('input'),show=document.querySelector('#toggle'),notice=document.querySelector('p'),enter=document.querySelector('#unlock');
+show.onclick=()=>{field.type=field.type==='password'?'text':'password';show.textContent=field.type==='password'?'显示':'隐藏'};
+let cached;
+async function loadData(){const response=await fetch('./guide.bin');if(!response.ok)throw Error();return new Uint8Array(await response.arrayBuffer())}
+document.querySelector('form').onsubmit=async event=>{
+event.preventDefault();if(enter.disabled)return;
+if(!window.crypto?.subtle){notice.textContent='请用最新版 Safari 或 Chrome 打开链接';return}
+enter.disabled=true;
+try{
+notice.textContent='正在打开加密手册…';
+const subtle=crypto.subtle,source=await subtle.importKey('raw',new TextEncoder().encode(field.value.trim()),'PBKDF2',false,['deriveKey']);
+const data=cached??=await loadData();
+const key=await subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:data.slice(0,16)},source,{name:'AES-GCM',length:256},false,['decrypt']);
+const plain=await subtle.decrypt({name:'AES-GCM',iv:data.slice(16,28)},key,data.subarray(28));
+field.value='';document.open();document.write(new TextDecoder().decode(plain));document.close();window.scrollTo(0,0)
+}catch(e){notice.style.color='#a33721';notice.textContent=e.name==='OperationError'?'未能解锁，请核对密码和大小写':'加载失败，请检查网络后重试';field.select();enter.disabled=false}
+}
+</script></html>
